@@ -88,7 +88,8 @@ th,td{border-bottom-color:#444}
   <button id="limparTodos" type="button">Limpar todos</button>
 </div>    
 <div id="tabelaComp"></div>
-
+<button id="baixarComp" type="button">Baixar CSV da comparação</button>
+  
 <h2>Contagem de dias por preço de fechamento</h2>
 
 <label>Acima de (R$): dias em que o fechamento ficou acima</label>
@@ -138,6 +139,7 @@ var cache = {};
 var ultimas = [];
 var tickerAtual = "";
 var tokenComp = 0;
+var ultimaComp = [];  
 
 function lerPrazo() {
   var escolha = document.getElementById("janela").value;
@@ -425,6 +427,7 @@ function comparar() {
   });
 
   var meu = ++tokenComp;
+  ultimaComp = [];
 
   if (!escolhidos.length) {
     box.innerHTML = '<p class="nota">Escolha pelo menos um ativo para comparar.</p>';
@@ -447,6 +450,12 @@ function comparar() {
     });
   })).then(function (res) {
     if (meu !== tokenComp) return;
+    ultimaComp = res.map(function (r) {
+  return r.erro
+    ? [r.ativo, "", "", "sem dados"]
+    : [r.ativo, r.total, r.atingiu, r.total ? num(r.taxa) : ""];
+});
+ultimaComp.parametros = { prazo: prazo, pct: pct, anos: anos };
     var menor = Infinity;
     res.forEach(function (r) {
       if (!r.erro && r.total && r.taxa < menor) menor = r.taxa;
@@ -496,7 +505,22 @@ function baixar() {
   a.click();
   document.body.removeChild(a);
 }
-
+function baixarComp() {
+  if (!ultimaComp.length) { return; }
+  var p = ultimaComp.parametros;
+  var periodo = p.anos === 0 ? "todo_historico" : p.anos + "_anos";
+  var cab = ["ativo", "janelas", "atingiu", "pct_das_vezes"];
+  var txt = "\uFEFF" + cab.join(";") + "\n" +
+            ultimaComp.map(function (l) { return l.join(";"); }).join("\n");
+  var blob = new Blob([txt], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "comparacao_" + p.prazo + "d_" + f2(p.pct).replace(",", "_") + "pct_" + periodo + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+  
 /* ---------- Inicialização ---------- */
 
 var sel = document.getElementById("ativo");
@@ -518,6 +542,7 @@ TICKERS.forEach(function (t) {
   document.getElementById(id).addEventListener("input", comparar);
 });
 document.getElementById("baixar").addEventListener("click", baixar);
+document.getElementById("baixarComp").addEventListener("click", baixarComp);
 document.getElementById("selTodos").addEventListener("click", selecionarTodos);
 document.getElementById("limparTodos").addEventListener("click", limparTodos);    
 atualizarSeletores();

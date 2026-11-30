@@ -98,17 +98,37 @@ th,td{border-bottom-color:#444}
 <p class="nota" id="nota"></p>
 
 <script>
-var TICKERS = [ "ABEV3", "ALOS3", "ASAI3", "AURE3", "AXIA3", "AZZA3",
-    "B3SA3", "BBAS3", "BBDC3", "BBDC4", "BBSE3", "BPAC11",
-    "BRAP4", "BRAV3", "CEAB3", "CMIG4", "COGN3", "CPLE3",
-    "CSMG3", "CXSE3", "ELET3", "ELET6", "EMBR3", "ENEV3",
-    "EGIE3", "EQTL3", "FLRY3", "GGBR4", "GOAU4", "HAPV3",
-    "HYPE3", "ITSA4", "ITUB4", "JBSS3", "KLBN11", "LREN3",
-    "MGLU3", "MRFG3", "MULT3", "PETR3", "PETR4", "PRIO3",
-    "RADL3", "RAIL3", "RAIZ4", "RDOR3", "RENT3", "SANB11",
-    "SBSP3", "SLCE3", "SUZB3", "TAEE11", "TIMS3", "TOTS3",
-    "UGPA3", "USIM5", "VALE3", "VBBR3", "VIVA3", "WEGE3",
-    "YDUQ3" ];
+var TICKERS = ["ABCB4", "AGRO3", "ALLD3", "ALOS3", "ALPA3", "ALPA4", "ALPK3",
+    "ALUP11", "AMOB3", "ANIM3", "ARML3", "ASAI3", "AUAU3", "AURE3",
+    "AVLL3", "AXIA3", "AXIA7", "AZUL3", "AZZA3", "B3SA3", "BBAS3",
+    "BBDC3", "BBDC4", "BBSE3", "BEEF3", "BIOM3", "BLAU3", "BMEB3",
+    "BMEB4", "BMGB4", "BMOB3", "BPAC11", "BRAP3", "BRAP4", "BRAV3",
+    "BRBI11", "BRSR3", "BRSR6", "BRST3", "CAML3", "CASH3", "CBAV3",
+    "CEAB3", "CEDO4", "CLSC4", "CMIG3", "CMIG4", "CMIN3", "COGN3",
+    "CPFE3", "CPLE3", "CSAN3", "CSED3", "CSMG3", "CSUD3", "CURY3",
+    "CVCB3", "CXSE3", "CYRE3", "CYRE4", "DASA3", "DESK3", "DEXP3",
+    "DEXP4", "DIRR3", "DMVF3", "DOTZ3", "DXCO3", "ECOM3", "ECOR3",
+    "EGIE3", "EMBJ3", "ENEV3", "ENGI11", "EQTL3", "ESPA3", "ETER3",
+    "EUCA3", "EUCA4", "EVEN3", "EZTC3", "FESA3", "FESA4", "FHER3",
+    "FIQE3", "FLRY3", "FRAS3", "GGBR3", "GGBR4", "GGPS3", "GMAT3",
+    "GOAU3", "GOAU4", "GRND3", "HAPV3", "HBRE3", "HBSA3", "HYPE3",
+    "IFCM3", "IGTI11", "INTB3", "IRBR3", "ISAE3", "ISAE4", "ITSA3",
+    "ITSA4", "ITUB3", "ITUB4", "JALL3", "JHSF3", "JSLG3", "KEPL3",
+    "KLBN11", "LAND3", "LAVV3", "LEVE3", "LJQQ3", "LOGG3", "LOGN3",
+    "LPSB3", "LREN3", "LWSA3", "MATD3", "MBRF3", "MDIA3", "MDNE3",
+    "MELK3", "MGLU3", "MILS3", "MLAS3", "MOTV3", "MOVI3", "MRVE3",
+    "MTRE3", "MULT3", "MYPK3", "NATU3", "OFSA3", "OPCT3", "ORVR3",
+    "PASS3", "PDGR3", "PDTC3", "PETR3", "PETR4", "PFRM3", "PGMN3",
+    "PINE3", "PINE4", "PLPL3", "PNVL3", "POMO3", "POMO4", "POSI3",
+    "PRIO3", "PRNR3", "PSSA3", "PTBL3", "QUAL3", "RADL3", "RAIL3",
+    "RANI3", "RAPT4", "RDOR3", "RECV3", "RENT3", "RENT4", "RIAA3",
+    "ROMI3", "SAPR11", "SAUD3", "SBFG3", "SBSP3", "SCAR3", "SEER3",
+    "SIMH3", "SLCE3", "SMFT3", "SMTO3", "SOJA3", "SUZB3", "SYNE3",
+    "TAEE11", "TASA3", "TASA4", "TECN3", "TEND3", "TFCO4", "TGMA3",
+    "TIMS3", "TOTS3", "TPIS3", "TRIS3", "TTEN3", "TUPY3", "UCAS3",
+    "UGPA3", "USIM3", "USIM5", "VALE3", "VAMO3", "VBBR3", "VITT3",
+    "VIVA3", "VIVR3", "VLID3", "VSTE3", "VTRU3", "VULC3", "WDCN3",
+    "WEGE3", "WEST3", "WIZC3", "YDUQ3"]
 var DIA = 86400000;
 var cache = {};
 var ultimas = [];

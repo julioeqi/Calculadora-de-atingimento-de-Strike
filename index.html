@@ -83,6 +83,10 @@ th,td{border-bottom-color:#444}
 <h2>Comparação de ativos</h2>
 <p class="nota" style="margin-top:0">Escolha os ativos abaixo. Cada vez que você escolhe um, abre um novo seletor. Usa o período, a janela e o retorno (%) escolhidos acima. Para tirar um ativo, volte o seletor dele para "Selecione um ativo...".</p>
 <div id="seletoresComp"></div>
+<div style="display:flex;gap:10px">
+  <button id="selTodos" type="button">Selecionar todos os ativos</button>
+  <button id="limparTodos" type="button">Limpar todos</button>
+</div>    
 <div id="tabelaComp"></div>
 
 <h2>Contagem de dias por preço de fechamento</h2>
@@ -462,7 +466,20 @@ function comparar() {
     box.innerHTML = h;
   });
 }
+function selecionarTodos() {
+  var box = document.getElementById("seletoresComp");
+  box.innerHTML = "";
+  TICKERS.forEach(function (t) {
+    adicionarBloco();
+    box.lastChild.querySelector("select").value = t;
+  });
+  atualizarSeletores();
+}
 
+function limparTodos() {
+  document.getElementById("seletoresComp").innerHTML = "";
+  atualizarSeletores();
+}
 /* ---------- CSV ---------- */
 
 function baixar() {
@@ -501,6 +518,8 @@ TICKERS.forEach(function (t) {
   document.getElementById(id).addEventListener("input", comparar);
 });
 document.getElementById("baixar").addEventListener("click", baixar);
+document.getElementById("selTodos").addEventListener("click", selecionarTodos);
+document.getElementById("limparTodos").addEventListener("click", limparTodos);    
 atualizarSeletores();
 calcular();
 </script>

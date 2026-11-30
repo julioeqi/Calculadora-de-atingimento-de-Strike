@@ -80,6 +80,15 @@ th,td{border-bottom-color:#444}
 
 <button id="baixar">Baixar CSV de conferência</button>
 
+
+<h2 id="tituloBarreira">Backtest de barreira</h2>
+<label>Janela da barreira (dias corridos)</label>
+<select id="janelaBarreira"><option value="10">10 dias</option><option value="15">15 dias</option><option value="20">20 dias</option><option value="25">25 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="0">Outro</option></select>
+<input id="janelaBarreiraOutro" type="number" min="1" max="365" step="1" placeholder="Ex.: 45" style="display:none">
+<label>Barreira (%)</label>
+<input id="pctBarreira" type="number" step="0.5" value="18">
+<div class="cards"><div class="card">Janelas analisadas<b id="barTotal">-</b></div><div class="card">Tocou a barreira<b id="barAtingiu">-</b></div><div class="card">% das vezes<b id="barTaxa">-</b></div></div><div id="histoBarreira"></div><button id="baixarBarreira" type="button">Baixar CSV da barreira</button><p class="nota" id="notaBarreira"></p>
+
 <h2>Comparação de ativos</h2>
 <p class="nota" style="margin-top:0">Escolha os ativos abaixo. Cada vez que você escolhe um, abre um novo seletor. Usa o período, a janela e o retorno (%) escolhidos acima. Para tirar um ativo, volte o seletor dele para "Selecione um ativo...".</p>
 <div id="seletoresComp"></div>
@@ -521,6 +530,15 @@ function baixarComp() {
   document.body.removeChild(a);
 }
   
+
+var ultimasBarreira=[];
+function lerPrazoBarreira(){var e=document.getElementById("janelaBarreira").value,o=document.getElementById("janelaBarreiraOutro");o.style.display=e==="0"?"block":"none";return e==="0"?parseInt(o.value,10):parseInt(e,10);}
+function desenharHistogramaBarreira(rets,pct,prazo){var bak=document.getElementById("histo");var alvo=document.getElementById("histoBarreira");if(!alvo)return;var old=bak.id;bak.id="tmpH";alvo.id="histo";desenharHistograma(rets,pct,prazo);alvo.id="histoBarreira";bak.id=old;alvo.innerHTML=document.getElementById("histoBarreira").innerHTML;}
+function calcularBarreira(){var ticker=document.getElementById("ativo").value;var anos=parseInt(document.getElementById("tempo").value,10);var pct=parseFloat(document.getElementById("pctBarreira").value);var prazo=lerPrazoBarreira();carregar(ticker).then(function(d){var datas=d.datas,precos=d.precos,n=d.datas.length,ultima=d.datas[n-1],inicio=anos===0?datas[0]:ultima-anos*365.25*DIA,total=0,atingiu=0,j=0,maximos=[];ultimasBarreira=[];for(var i=0;i<n;i++){if(datas[i]<inicio)continue;var alvo=datas[i]+prazo*DIA;if(alvo>ultima)break;if(j<i)j=i;while(j+1<n&&datas[j+1]<=alvo)j++;total++;var inicial=precos[i],barreira=inicial*(1+pct/100),max=inicial,dataMax=datas[i];for(var k=i;k<=j;k++){if(precos[k]>max){max=precos[k];dataMax=datas[k];}}var ret=(max/inicial-1)*100,maximos.push(ret),bateu=max>=barreira;if(bateu)atingiu++;ultimasBarreira.push([fmtData(datas[i]),num(inicial),num(barreira),fmtData(dataMax),num(max),num(ret),bateu?'SIM':'NAO']);}document.getElementById('barTotal').textContent=total;document.getElementById('barAtingiu').textContent=atingiu;document.getElementById('barTaxa').textContent=total?(atingiu/total*100).toFixed(1)+'%':'-';document.getElementById('notaBarreira').textContent='Conta a máxima da janela e não o fechamento final.';}).catch(()=>{});}
+function baixarBarreira(){if(!ultimasBarreira.length)return;var cab=['data_inicio','preco_inicial','preco_barreira','data_maxima','preco_maximo','retorno_maximo_pct','atingiu'];var txt='﻿'+cab.join(';')+'
+'+ultimasBarreira.map(l=>l.join(';')).join('
+');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='barreira.csv';a.click();}
+
 /* ---------- Inicialização ---------- */
 
 var sel = document.getElementById("ativo");
@@ -544,7 +562,10 @@ TICKERS.forEach(function (t) {
 document.getElementById("baixar").addEventListener("click", baixar);
 document.getElementById("baixarComp").addEventListener("click", baixarComp);
 document.getElementById("selTodos").addEventListener("click", selecionarTodos);
-document.getElementById("limparTodos").addEventListener("click", limparTodos);    
+document.getElementById("limparTodos").addEventListener("click", limparTodos);
+["ativo","tempo","janelaBarreira"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("change",calcularBarreira);});
+["pctBarreira","janelaBarreiraOutro"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",calcularBarreira);});
+document.getElementById("baixarBarreira").addEventListener("click",baixarBarreira);    
 atualizarSeletores();
 calcular();
 </script>

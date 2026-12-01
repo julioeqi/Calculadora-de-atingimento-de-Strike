@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de barreira (toque na janela)</title>
+<style>
+body{font-family:Aeonik,Arial,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#1a1a1a;background:#fff}
+h1{font-size:22px}
+h2{font-size:17px;margin-top:32px;border-top:1px solid #ccc;padding-top:20px}
+label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
+select,input{width:100%;padding:10px;font-size:16px;margin-top:4px;box-sizing:border-box}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.card{background:#f1f3f5;border-radius:8px;padding:12px;text-align:center}
+.card b{display:block;font-size:24px;margin-top:4px}
+.res{background:#f1f3f5;border-radius:8px;padding:12px;margin-top:10px}
+.res b{font-size:24px}
+.res span{display:block;font-size:13px;color:#555;margin-top:4px}
+button{margin-top:18px;padding:12px;font-size:16px;width:100%;cursor:pointer}
+.nota{font-size:13px;color:#555;margin-top:16px;line-height:1.5}
+.hb{fill:#2e9e5b}
+.hb.ok{fill:#d64545}
+#histo svg{margin-top:20px}
+#histo text{fill:currentColor;font-size:11px}
+@media (prefers-color-scheme:dark){
+body{background:#1b1b1b;color:#eee}
+h2{border-top-color:#444}
+select,input{background:#2a2a2a;color:#eee;border:1px solid #555}
+.card,.res{background:#2a2a2a}
+.res span,.nota{color:#aaa}
+}
+</style>
+</head>
+<body>
+<h1>Calculadora de barreira (toque na janela)</h1>
+
+<label>Ativo</label>
+<select id="ativo"></select>
+
+<label>Tempo (período do histórico analisado)</label>
+<select id="tempo">
+<option value="1">Último 1 ano</option>
+<option value="3">Últimos 3 anos</option>
+<option value="5">Últimos 5 anos</option>
+<option value="10">Últimos 10 anos</option>
+<option value="0" selected>Todo o histórico</option>
+</select>
+
+<label>Janela (dias corridos)</label>
+<select id="janela">
+<option value="10">10 dias</option>
+<option value="15">15 dias</option>
+<option value="20">20 dias</option>
+<option value="25">25 dias</option>
+<option value="30" selected>30 dias</option>
+<option value="60">60 dias</option>
+<option value="90">90 dias</option>
+<option value="0">Outro</option>
+</select>
+<input id="janelaOutro" type="number" min="1" max="365" step="1" placeholder="Ex.: 45" style="display:none">
+
+<label>Barreira de knock-in (% do preço inicial)</label>
+<input id="barreira" type="number" step="0.5" value="118">
+
+<label>Strike (% do preço inicial) - opcional</label>
+<input id="strike" type="number" step="0.5" value="103" placeholder="Deixe vazio para ignorar">
+
+<div class="cards">
+<div class="card">Janelas analisadas<b id="total">-</b></div>
+<div class="card">Tocou a barreira<b id="tocou">-</b></div>
+<div class="card">% das vezes<b id="taxa">-</b></div>
+</div>
+<div class="res"><b id="cntStrike">-</b><span id="infoStrike">Informe um strike para ver quantas vezes tocou a barreira e terminou com o fechamento final no strike ou acima.</span></div>
+
+<div id="histo"></div>
+
+<button id="baixar">Baixar CSV de conferência</button>
+<p class="nota" id="nota"></p>
+
+<script>
+var TICKERS = ["ABCB4","AGRO3","ALLD3","ALOS3","ALPA3","ALPA4","ALPK3","ALUP11","AMOB3","ANIM3","ARML3","ASAI3","AUAU3","AURE3","AVLL3","AXIA3","AXIA7","AZUL3","AZZA3","B3SA3","BBAS3","BBDC3","BBDC4","BBSE3","BEEF3","BIOM3","BLAU3","BMEB3","BMEB4","BMGB4","BMOB3","BPAC11","BRAP3","BRAP4","BRAV3","BRBI11","BRSR3","BRSR6","BRST3","CAML3","CASH3","CBAV3","CEAB3","CEDO4","CLSC4","CMIG3","CMIG4","CMIN3","COGN3","CPFE3","CPLE3","CSAN3","CSED3","CSMG3","CSUD3","CURY3","CVCB3","CXSE3","CYRE3","CYRE4","DASA3","DESK3","DEXP3","DEXP4","DIRR3","DMVF3","DOTZ3","DXCO3","ECOM3","ECOR3","EGIE3","EMBJ3","ENEV3","ENGI11","EQTL3","ESPA3","ETER3","EUCA3","EUCA4","EVEN3","EZTC3","FESA3","FESA4","FHER3","FIQE3","FLRY3","FRAS3","GGBR3","GGBR4","GGPS3","GMAT3","GOAU3","GOAU4","GRND3","HAPV3","HBRE3","HBSA3","HYPE3","IFCM3","IGTI11","INTB3","IRBR3","ISAE3","ISAE4","ITSA3","ITSA4","ITUB3","ITUB4","JALL3","JHSF3","JSLG3","KEPL3","KLBN11","LAND3","LAVV3","LEVE3","LJQQ3","LOGG3","LOGN3","LPSB3","LREN3","LWSA3","MATD3","MBRF3","MDIA3","MDNE3","MELK3","MGLU3","MILS3","MLAS3","MOTV3","MOVI3","MRVE3","MTRE3","MULT3","MYPK3","NATU3","OFSA3","OPCT3","ORVR3","PASS3","PDGR3","PDTC3","PETR3","PETR4","PFRM3","PGMN3","PINE3","PINE4","PLPL3","PNVL3","POMO3","POMO4","POSI3","PRIO3","PRNR3","PSSA3","PTBL3","QUAL3","RADL3","RAIL3","RANI3","RAPT4","RDOR3","RECV3","RENT3","RENT4","RIAA3","ROMI3","SAPR11","SAUD3","SBFG3","SBSP3","SCAR3","SEER3","SIMH3","SLCE3","SMFT3","SMTO3","SOJA3","SUZB3","SYNE3","TAEE11","TASA3","TASA4","TECN3","TEND3","TFCO4","TGMA3","TIMS3","TOTS3","TPIS3","TRIS3","TTEN3","TUPY3","UCAS3","UGPA3","USIM3","USIM5","VALE3","VAMO3","VBBR3","VITT3","VIVA3","VIVR3","VLID3","VSTE3","VTRU3","VULC3","WDCN3","WEGE3","WEST3","WIZC3","YDUQ3"];
+var DIA = 86400000;
+var cache = {};
+var ultimas = [];
+var tickerAtual = "";
+
+function lerPrazo() {
+  var escolha = document.getElementById("janela").value;
+  var outro = document.getElementById("janelaOutro");
+  outro.style.display = escolha === "0" ? "block" : "none";
+  return escolha === "0" ? parseInt(outro.value, 10) : parseInt(escolha, 10);
+}
+
+function carregar(ticker) {
+  if (cache[ticker]) return Promise.resolve(cache[ticker]);
+  return fetch("data/" + ticker + ".csv?v=" + Date.now())
+    .then(function (r) {
+      if (!r.ok) throw new Error("Arquivo não encontrado");
+      return r.text();
+    })
+    .then(function (txt) {
+      var linhas = txt.trim().split("\n");
+      var datas = [], precos = [];
+      for (var i = 0; i < linhas.length; i++) {
+        var p = linhas[i].trim().split(",");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(p[0])) continue;
+        var v = parseFloat(p[1]);
+        if (isNaN(v)) continue;
+        datas.push(Date.parse(p[0] + "T00:00:00Z"));
+        precos.push(v);
+      }
+      cache[ticker] = { datas: datas, precos: precos };
+      return cache[ticker];
+    });
+}
+
+function fmtData(ms) {
+  var d = new Date(ms);
+  return String(d.getUTCDate()).padStart(2, "0") + "/" +
+         String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + d.getUTCFullYear();
+}
+function num(x) { return x.toFixed(2).replace(".", ","); }
+function f2(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+
+function desenharHistograma(vals, bar, prazo) {
+  var el = document.getElementById("histo");
+  if (!vals.length) { el.innerHTML = ""; return; }
+  var mn = vals[0], mx = vals[0], i, k;
+  for (i = 1; i < vals.length; i++) {
+    if (vals[i] < mn) mn = vals[i];
+    if (vals[i] > mx) mx = vals[i];
+  }
+  var lo = Math.min(mn, bar), hi = Math.max(mx, bar);
+  var passos = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100];
+  var passo = passos[passos.length - 1];
+  for (k = 0; k < passos.length; k++) {
+    if (passos[k] >= (hi - lo) / 24) { passo = passos[k]; break; }
+  }
+  var ini = bar + Math.floor((lo - bar) / passo + 1e-9) * passo;
+  var nb = Math.floor((hi - ini) / passo + 1e-9) + 1;
+  var cont = [];
+  for (i = 0; i < nb; i++) cont.push(0);
+  for (i = 0; i < vals.length; i++) cont[Math.floor((vals[i] - ini) / passo + 1e-9)]++;
+  var maxC = Math.max.apply(null, cont);
+
+  var W = 640, H = 260, ml = 40, mr = 10, mt = 14, mb = 34;
+  var iw = W - ml - mr, ih = H - mt - mb, bw = iw / nb;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Histograma da máxima na janela">';
+  for (i = 0; i < nb; i++) {
+    var h = cont[i] / maxC * ih;
+    var borda = ini + i * passo;
+    var ok = borda >= bar - 1e-9;
+    s += '<rect class="hb' + (ok ? ' ok' : '') + '" x="' + (ml + i * bw).toFixed(1) +
+         '" y="' + (mt + ih - h).toFixed(1) + '" width="' + Math.max(bw - 1, 1).toFixed(1) +
+         '" height="' + h.toFixed(1) + '"><title>' + f2(borda) + '% a ' + f2(borda + passo) +
+         '%: ' + cont[i] + ' janelas</title></rect>';
+  }
+  s += '<line x1="' + ml + '" y1="' + (mt + ih) + '" x2="' + (W - mr) + '" y2="' + (mt + ih) + '" stroke="currentColor" stroke-width="1"/>';
+  s += '<text x="' + (ml - 6) + '" y="' + (mt + ih + 4) + '" text-anchor="end">0</text>';
+  s += '<text x="' + (ml - 6) + '" y="' + (mt + 8) + '" text-anchor="end">' + maxC + '</text>';
+  var cada = Math.ceil(nb / 8);
+  for (i = 0; i <= nb; i += cada) {
+    s += '<text x="' + (ml + i * bw).toFixed(1) + '" y="' + (mt + ih + 16) + '" text-anchor="middle">' + f2(ini + i * passo) + '%</text>';
+  }
+  var xp = ml + (bar - ini) / passo * bw;
+  s += '<line x1="' + xp.toFixed(1) + '" y1="' + mt + '" x2="' + xp.toFixed(1) + '" y2="' + (mt + ih) +
+       '" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5,4"/></svg>';
+  el.innerHTML = s +
+    '<p class="nota">Máxima do fechamento dentro de ' + prazo + ' dias, em % do preço inicial. Cada barra cobre ' + f2(passo) +
+    ' ponto(s) percentual(is). A linha tracejada marca a barreira de ' + f2(bar) +
+    '%; barras vermelhas = janelas que tocaram a barreira, verdes = que não tocaram.</p>';
+}
+
+function calcular() {
+  var ticker = document.getElementById("ativo").value;
+  var anos = parseInt(document.getElementById("tempo").value, 10);
+  var bar = parseFloat(document.getElementById("barreira").value);
+  var strike = parseFloat(document.getElementById("strike").value);
+  var nota = document.getElementById("nota");
+  var prazo = lerPrazo();
+
+  carregar(ticker).then(function (d) {
+    var datas = d.datas, precos = d.precos, n = datas.length;
+    var ultima = datas[n - 1];
+    var inicio = anos === 0 ? datas[0] : ultima - anos * 365.25 * DIA;
+
+    if (isNaN(bar)) { nota.textContent = "Digite a barreira (%)."; return; }
+    if (isNaN(prazo) || prazo < 1) { nota.textContent = "Digite uma janela de 1 dia ou mais."; return; }
+
+    var total = 0, tocou = 0, tocouStrike = 0, j = 0, linhas = [], maxs = [];
+    for (var i = 0; i < n; i++) {
+      if (datas[i] < inicio) continue;
+      var alvo = datas[i] + prazo * DIA;
+      if (alvo > ultima) break;
+      if (j < i) j = i;
+      while (j + 1 < n && datas[j + 1] <= alvo) j++;
+      var p0 = precos[i], alvoBar = p0 * bar / 100;
+      var mxP = -Infinity, mxD = null, dToque = null;
+      for (var k = i + 1; k <= j; k++) {
+        if (precos[k] > mxP) { mxP = precos[k]; mxD = datas[k]; }
+        if (dToque === null && precos[k] >= alvoBar) dToque = datas[k];
+      }
+      if (mxD === null) { mxP = p0; mxD = datas[i]; }
+      var mxPct = mxP / p0 * 100, fimPct = precos[j] / p0 * 100;
+      var bateu = dToque !== null;
+      var acStrike = bateu && !isNaN(strike) && fimPct >= strike - 1e-9;
+      total++; maxs.push(mxPct);
+      if (bateu) tocou++;
+      if (acStrike) tocouStrike++;
+      linhas.push([fmtData(datas[i]), num(p0), num(alvoBar), fmtData(datas[j]), num(mxP), fmtData(mxD),
+                   num(mxPct), bateu ? "SIM" : "NAO", bateu ? fmtData(dToque) : "",
+                   num(precos[j]), num(fimPct), isNaN(strike) ? "" : (acStrike ? "SIM" : "NAO")]);
+    }
+    ultimas = linhas; tickerAtual = ticker;
+    document.getElementById("total").textContent = total;
+    document.getElementById("tocou").textContent = tocou;
+    document.getElementById("taxa").textContent = total ? (tocou / total * 100).toFixed(1) + "%" : "-";
+    if (isNaN(strike)) {
+      document.getElementById("cntStrike").textContent = "-";
+      document.getElementById("infoStrike").textContent = "Informe um strike para ver quantas vezes tocou a barreira e terminou com o fechamento final no strike ou acima.";
+    } else {
+      document.getElementById("cntStrike").textContent = tocouStrike + " de " + total;
+      document.getElementById("infoStrike").textContent = "Tocou a barreira de " + f2(bar) + "% e terminou em " + f2(strike) +
+        "% ou mais em " + tocouStrike + " janelas (" + (total ? (tocouStrike / total * 100).toFixed(1) : "-") + "%). Tocou a barreira mas terminou abaixo do strike: " + (tocou - tocouStrike) + ".";
+    }
+    desenharHistograma(maxs, bar, prazo);
+    nota.textContent = "Dados de " + fmtData(datas[0]) + " até " + fmtData(ultima) +
+      ". Cada janela parte do fechamento do dia e olha os fechamentos dos " + prazo +
+      " dias corridos seguintes; conta como toque se algum fechamento for maior ou igual a " + f2(bar) +
+      "% do preço inicial. Usa só preços de fechamento (a máxima intradiária não está na base), então toques apenas intradiários não são detectados.";
+  }).catch(function () {
+    nota.textContent = "Não consegui carregar os dados de " + ticker + ".";
+  });
+}
+
+function baixar() {
+  if (!ultimas.length) return;
+  var cab = ["data_inicio", "fechamento_inicio", "preco_barreira", "data_fim_janela", "maximo_fechamento",
+             "data_maximo", "maximo_pct_do_inicial", "tocou_barreira", "data_primeiro_toque",
+             "fechamento_final", "final_pct_do_inicial", "tocou_e_final_no_strike_ou_acima"];
+  var txt = "\uFEFF" + cab.join(";") + "\n" + ultimas.map(function (l) { return l.join(";"); }).join("\n");
+  var blob = new Blob([txt], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "barreira_" + tickerAtual + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+var sel = document.getElementById("ativo");
+TICKERS.forEach(function (t) {
+  var o = document.createElement("option");
+  o.value = t; o.textContent = t; sel.appendChild(o);
+});
+["ativo", "tempo", "janela"].forEach(function (id) { document.getElementById(id).addEventListener("change", calcular); });
+["barreira", "strike", "janelaOutro"].forEach(function (id) { document.getElementById(id).addEventListener("input", calcular); });
+document.getElementById("baixar").addEventListener("click", baixar);
+calcular();
+</script>
+</body>
+</html>

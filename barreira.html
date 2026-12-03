@@ -135,7 +135,7 @@ function desenharHistograma(vals, bar, prazo) {
   var passos = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100];
   var passo = passos[passos.length - 1];
   for (k = 0; k < passos.length; k++) {
-    if (passos[k] >= (hi - lo) / 24) { passo = passos[k]; break; }
+    if (passos[k] >= (hi - lo) / 48) { passo = passos[k]; break; }
   }
   var ini = bar + Math.floor((lo - bar) / passo + 1e-9) * passo;
   var nb = Math.floor((hi - ini) / passo + 1e-9) + 1;

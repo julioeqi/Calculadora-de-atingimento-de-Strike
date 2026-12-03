@@ -243,7 +243,7 @@ function desenharHistograma(rets, pct, prazo) {
   var passos = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100];
   var passo = passos[passos.length - 1];
   for (k = 0; k < passos.length; k++) {
-    if (passos[k] >= (hi - lo) / 48) { passo = passos[k]; break; }
+    if (passos[k] >= (hi - lo) / 64) { passo = passos[k]; break; }
   }
 
   var ini = pct + Math.floor((lo - pct) / passo + 1e-9) * passo;
